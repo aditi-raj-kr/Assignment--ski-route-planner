@@ -1,0 +1,68 @@
+package kit.handler;
+
+import kit.exception.InvalidParameterException;
+import kit.exception.SkiException;
+import kit.main.PlannerContext;
+import kit.model.Enums.Goal;
+
+/**
+ * Handles the {@code set goal <goal>} command.
+ * <p>
+ * Sets the skier's optimization goal. If a route is currently active, the route
+ * is dynamically re-planned from the current position.
+ * </p>
+ *
+ * @author uiumq
+ */
+public class SetGoalHandler implements CommandHandler {
+
+    /**
+     * Expected number of arguments for the set goal command.
+     */
+    private static final int EXPECTED_ARGS_LENGTH = 1;
+
+    /**
+     * Index of the goal argument in the arguments array.
+     */
+    private static final int ARG_INDEX_GOAL = 0;
+
+    /**
+     * Error message for incorrect usage.
+     */
+    private static final String MSG_USAGE = "usage: set goal <goal>";
+
+    /**
+     * Prefix for the unknown goal error message.
+     */
+    private static final String MSG_UNKNOWN_PREFIX = "unknown goal: ";
+
+    /**
+     * Executes the set goal command.
+     *
+     * @param args must contain exactly one element: the goal name.
+     * @param context the current planner state.
+     * @throws SkiException if the argument is missing or not a valid goal.
+     */
+    @Override
+    public void execute(final String[] args,
+            final PlannerContext context) throws SkiException {
+        if (args.length < EXPECTED_ARGS_LENGTH || args[ARG_INDEX_GOAL].isEmpty()) {
+            throw new InvalidParameterException(MSG_USAGE);
+        }
+        if (args.length > EXPECTED_ARGS_LENGTH) {
+            throw new InvalidParameterException(MSG_USAGE);
+        }
+        Goal goal = null;
+        for (final Goal g : Goal.values()) {
+            if (g.name().equals(args[ARG_INDEX_GOAL].toUpperCase())) {
+                goal = g;
+                break;
+            }
+        }
+        if (goal == null) {
+            throw new InvalidParameterException(MSG_UNKNOWN_PREFIX + args[ARG_INDEX_GOAL]);
+        }
+        context.getProfile().setGoal(goal);
+        context.replanIfActive();
+    }
+}
